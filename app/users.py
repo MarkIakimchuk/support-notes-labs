@@ -26,6 +26,7 @@ class UserController:
             "username": data.username,
             "display_name": data.display_name,
             "password_hash": bcrypt.hashpw(data.password.encode(), bcrypt.gensalt()).decode(),
+            "email": data.email,
         })
 
     def _update(self, key: int, data: UserInput) -> User:
