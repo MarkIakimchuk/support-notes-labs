@@ -1,0 +1,32 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mxfile host="app.diagrams.net">
+  <diagram id="schema" name="PostgreSQL">
+    <mxGraphModel grid="1" page="1" pageWidth="1120" pageHeight="780">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="users" parent="1" vertex="1" value="&lt;b&gt;users&lt;/b&gt;&lt;br&gt;&lt;br&gt;PK   id   integer&lt;br&gt;UQ   username   varchar(32)&lt;br&gt;display_name   varchar(100)&lt;br&gt;password_hash   varchar(60) ?&lt;br&gt;email   varchar(254) ?" style="html=1;whiteSpace=wrap;rounded=1;align=left;spacingLeft=14;fillColor=#e8effb;strokeColor=#375d86;">
+          <mxGeometry x="50" y="180" width="245" height="155" as="geometry" />
+        </mxCell>
+        <mxCell id="posts" parent="1" vertex="1" value="&lt;b&gt;posts&lt;/b&gt;&lt;br&gt;&lt;br&gt;PK   id   integer&lt;br&gt;FK   user_id   integer ?&lt;br&gt;title   varchar(160)&lt;br&gt;symptoms   text&lt;br&gt;solution   text&lt;br&gt;created_at   timestamptz ?" style="html=1;whiteSpace=wrap;rounded=1;align=left;spacingLeft=14;fillColor=#e8effb;strokeColor=#375d86;">
+          <mxGeometry x="430" y="50" width="245" height="176" as="geometry" />
+        </mxCell>
+        <mxCell id="refresh_token" parent="1" vertex="1" value="&lt;b&gt;refresh_token&lt;/b&gt;&lt;br&gt;&lt;br&gt;PK   id   uuid&lt;br&gt;FK   user_id   integer&lt;br&gt;expires_at   timestamptz" style="html=1;whiteSpace=wrap;rounded=1;align=left;spacingLeft=14;fillColor=#e8effb;strokeColor=#375d86;">
+          <mxGeometry x="430" y="335" width="245" height="113" as="geometry" />
+        </mxCell>
+        <mxCell id="access_token" parent="1" vertex="1" value="&lt;b&gt;access_token&lt;/b&gt;&lt;br&gt;&lt;br&gt;PK   id   uuid&lt;br&gt;FK/UQ   refresh_id   uuid&lt;br&gt;expires_at   timestamptz" style="html=1;whiteSpace=wrap;rounded=1;align=left;spacingLeft=14;fillColor=#e8effb;strokeColor=#375d86;">
+          <mxGeometry x="820" y="335" width="245" height="113" as="geometry" />
+        </mxCell>
+        <mxCell id="edge1" parent="1" edge="1" style="edgeStyle=orthogonalEdgeStyle;endArrow=block;html=1;" source="users" target="posts" value="1 → 0..*   SET NULL">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge2" parent="1" edge="1" style="edgeStyle=orthogonalEdgeStyle;endArrow=block;html=1;" source="users" target="refresh_token" value="1 → 0..*   CASCADE">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge3" parent="1" edge="1" style="edgeStyle=orthogonalEdgeStyle;endArrow=block;html=1;" source="refresh_token" target="access_token" value="1 → 0..1   CASCADE">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

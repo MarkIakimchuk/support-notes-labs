@@ -51,3 +51,19 @@
 Добавьте `SMTP_ENABLED=true` в `.env` и запустите `docker compose --profile mail up --build`. Зарегистрируйте новую учётную запись с полем `email`, например `engineer@example.com`, и выполните вход через Swagger или `POST /auth/login`. Откройте [Mailpit](http://localhost:8025) и проверьте письмо о новом входе. Mailpit принимает письма локально.
 
 Без SMTP уведомления отключены. Учётные записи из предыдущих этапов продолжают работать, а для профилей без e-mail письмо пропускается. Для внешнего сервера можно задать `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURITY` (starttls или tls), `SMTP_USER`, `SMTP_PASSWORD` и `SMTP_SENDER` в локальном `.env`.
+
+## Лабораторная 7
+
+Запустите `docker compose up --build`, авторизуйтесь в Swagger и создайте два поста. В ответе API будут `user_id` автора и `created_at`. Выполните `GET /posts/by-author/{user_id}?limit=1&offset=0`, затем увеличьте `offset` до 1. Для отбора по датам укажите `created_from` и `created_to` в ISO 8601 с часовым поясом, например `2026-12-01T00:00:00Z`. Дата начала входит в интервал, дата конца — нет. Старые посты с неизвестным автором остаются доступны через `GET /posts`.
+
+Проверки кода из корня проекта в Python 3.12:
+
+```text
+python -m pip install -r requirements-dev.txt
+python -m flake8 app migrations
+python -m mypy
+```
+
+[Редактируемая схема Draw.io](erd_schema.drawio)
+
+![Связи таблиц PostgreSQL](erd_schema.png)
