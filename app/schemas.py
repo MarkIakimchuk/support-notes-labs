@@ -1,3 +1,4 @@
+from datetime import datetime
 from typing import Annotated, Literal, Self
 
 from pydantic import BaseModel, ConfigDict, EmailStr, Field, StringConstraints, field_validator, model_validator
@@ -15,6 +16,8 @@ class PostView(PostInput):
     model_config = ConfigDict(from_attributes=True)
 
     id: int
+    user_id: int | None
+    created_at: datetime | None
 
 
 class UserInput(BaseModel):

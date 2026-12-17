@@ -3,10 +3,10 @@ from sqlalchemy import select
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 
-from app.database import Base
+from app.models import IntEntity
 
 
-class Repository[Model: Base]:
+class Repository[Model: IntEntity]:
     def __init__(self, db: Session, model: type[Model]):
         self.db = db
         self.model = model
