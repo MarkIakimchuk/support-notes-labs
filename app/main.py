@@ -2,11 +2,14 @@ from pathlib import Path
 
 from fastapi import FastAPI
 from fastapi.responses import FileResponse
+from app.admin import create_admin_app
+from app.http import configure_http
 from app.posts import router as posts_router
 from app.auth import router as auth_router
 from app.users import router as users_router
 
 app = FastAPI(title="База решений техподдержки")
+configure_http(app, "catalog")
 
 
 @app.get("/")
@@ -32,3 +35,6 @@ app.include_router(auth_router)
 @app.get("/library", include_in_schema=False)
 def library():
     return FileResponse(Path(__file__).parent / "static" / "library.html", media_type="text/html")
+
+
+app.mount("/admin", create_admin_app(), name="admin")

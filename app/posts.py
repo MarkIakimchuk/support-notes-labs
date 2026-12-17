@@ -1,14 +1,15 @@
 from typing import Annotated
 
-from fastapi import APIRouter, Path
+from fastapi import Path
 
 from app.auth import CurrentUser
 from app.database import Database
+from app.http import ApiRouter
 from app.models import Post
 from app.repository import Repository
 from app.schemas import PostInput, PostView
 
-router = APIRouter(prefix="/posts", tags=["Посты"])
+router = ApiRouter(prefix="/posts", tags=["Посты"])
 PostId = Annotated[int, Path(gt=0, description="Номер поста")]
 
 

@@ -4,17 +4,19 @@ from uuid import UUID, uuid4
 
 import bcrypt
 import jwt
-from fastapi import APIRouter, Depends, HTTPException
-from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
+from fastapi import Depends, HTTPException
+from fastapi.security import OAuth2PasswordBearer, OAuth2PasswordRequestForm
+from pydantic import ValidationError
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.database import Database, session_factory, settings
+from app.http import ApiRouter
 from app.models import AccessToken, RefreshToken, User
 from app.schemas import Credentials, RefreshInput, TokenPair
 
-router = APIRouter(prefix="/auth", tags=["Сессии"])
-bearer = HTTPBearer(auto_error=False)
+router = ApiRouter(prefix="/auth", tags=["Сессии"])
+bearer = OAuth2PasswordBearer(tokenUrl="/auth/token", auto_error=False)
 algorithm = "HS256"
 issuer = "support-notes"
 dummy_hash = bcrypt.hashpw(b"unused-password", bcrypt.gensalt())
@@ -97,20 +99,36 @@ class AuthController:
         return self.tokens.issue(user.id)
 
 
-def current_user(credentials: Annotated[HTTPAuthorizationCredentials | None, Depends(bearer)]):
-    if credentials is None:
+def current_user(token: Annotated[str | None, Depends(bearer)]):
+    if token is None:
         raise unauthorized()
     with session_factory() as db:
-        return TokenController(db).identify(credentials.credentials)
+        return TokenController(db).identify(token)
 
 
 CurrentUser = Annotated[int, Depends(current_user)]
 
 
+def get_auth_controller(db: Database) -> AuthController:
+    return AuthController(db)
+
+
+Auth = Annotated[AuthController, Depends(get_auth_controller)]
+
+
 @router.post("/login", response_model=TokenPair)
-def login(data: Credentials, db: Database):
-    with db.begin():
-        return AuthController(db).login(data)
+def login(data: Credentials, controller: Auth):
+    with controller.db.begin():
+        return controller.login(data)
+
+
+@router.post("/token", response_model=TokenPair, summary="Вход из Swagger")
+def swagger_token(form: Annotated[OAuth2PasswordRequestForm, Depends()], controller: Auth):
+    try:
+        credentials = Credentials(username=form.username, password=form.password)
+    except ValidationError as error:
+        raise unauthorized() from error
+    return login(credentials, controller)
 
 
 @router.get("/verify")
