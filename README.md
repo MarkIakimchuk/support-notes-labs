@@ -45,3 +45,9 @@
 В [Swagger](http://localhost:8000/docs) нажмите **Authorize**, введите логин и пароль, зарегистрированные на `/users`, и проверьте `/auth/verify`. Старый JSON-маршрут `/auth/login` также доступен.
 
 Для [административного Swagger](http://localhost:8000/admin/docs) добавьте ID своего зарегистрированного пользователя в `ADMIN_USER_IDS` в `.env`, например `ADMIN_USER_IDS=[1,3]`, и пересоздайте контейнер API командой `docker compose up -d --force-recreate api`. Войдите через **Authorize**. Проверьте получение списка, `PUT /admin/users` и пакетный `PUT /admin/users/batch`. Для создания передайте логин, имя и пароль. Чтобы обновить профиль, передайте ID, логин и имя. Обычная учётная запись получает `403`. При ошибке валидации API возвращает описание ошибки и ID запроса.
+
+## Лабораторная 6
+
+Добавьте `SMTP_ENABLED=true` в `.env` и запустите `docker compose --profile mail up --build`. Зарегистрируйте новую учётную запись с полем `email`, например `engineer@example.com`, и выполните вход через Swagger или `POST /auth/login`. Откройте [Mailpit](http://localhost:8025) и проверьте письмо о новом входе. Mailpit принимает письма локально.
+
+Без SMTP уведомления отключены. Учётные записи из предыдущих этапов продолжают работать, а для профилей без e-mail письмо пропускается. Для внешнего сервера можно задать `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURITY` (starttls или tls), `SMTP_USER`, `SMTP_PASSWORD` и `SMTP_SENDER` в локальном `.env`.

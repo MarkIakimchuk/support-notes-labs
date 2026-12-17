@@ -4,7 +4,7 @@ from uuid import UUID, uuid4
 
 import bcrypt
 import jwt
-from fastapi import Depends, HTTPException
+from fastapi import BackgroundTasks, Depends, HTTPException
 from fastapi.security import OAuth2PasswordBearer, OAuth2PasswordRequestForm
 from pydantic import ValidationError
 from sqlalchemy import select
@@ -12,6 +12,7 @@ from sqlalchemy.orm import Session
 
 from app.database import Database, session_factory, settings
 from app.http import ApiRouter
+from app.mail import LoginMail
 from app.models import AccessToken, RefreshToken, User
 from app.schemas import Credentials, RefreshInput, TokenPair
 
@@ -96,7 +97,7 @@ class AuthController:
         valid = bcrypt.checkpw(data.password.encode(), password_hash)
         if not valid or not user or not user.password_hash:
             raise unauthorized()
-        return self.tokens.issue(user.id)
+        return self.tokens.issue(user.id), user.display_name, user.email
 
 
 def current_user(token: Annotated[str | None, Depends(bearer)]):
@@ -117,18 +118,26 @@ Auth = Annotated[AuthController, Depends(get_auth_controller)]
 
 
 @router.post("/login", response_model=TokenPair)
-def login(data: Credentials, controller: Auth):
+def login(data: Credentials, controller: Auth, tasks: BackgroundTasks, mail: LoginMail) -> TokenPair:
     with controller.db.begin():
-        return controller.login(data)
+        pair, display_name, email = controller.login(data)
+    if email:
+        tasks.add_task(mail.notify_login, email, display_name)
+    return pair
 
 
 @router.post("/token", response_model=TokenPair, summary="Вход из Swagger")
-def swagger_token(form: Annotated[OAuth2PasswordRequestForm, Depends()], controller: Auth):
+def swagger_token(
+    form: Annotated[OAuth2PasswordRequestForm, Depends()],
+    controller: Auth,
+    tasks: BackgroundTasks,
+    mail: LoginMail,
+) -> TokenPair:
     try:
         credentials = Credentials(username=form.username, password=form.password)
     except ValidationError as error:
         raise unauthorized() from error
-    return login(credentials, controller)
+    return login(credentials, controller, tasks, mail)
 
 
 @router.get("/verify")

@@ -1,6 +1,6 @@
 from typing import Annotated, Literal, Self
 
-from pydantic import BaseModel, ConfigDict, Field, StringConstraints, field_validator, model_validator
+from pydantic import BaseModel, ConfigDict, EmailStr, Field, StringConstraints, field_validator, model_validator
 
 
 class PostInput(BaseModel):
@@ -46,6 +46,7 @@ class Registration(Credentials):
     model_config = ConfigDict(extra="forbid")
 
     display_name: Annotated[str, StringConstraints(strip_whitespace=True, min_length=2, max_length=100)]
+    email: EmailStr | None = None
 
 
 class RefreshInput(BaseModel):
