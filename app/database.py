@@ -13,6 +13,7 @@ class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
     database_url: str = "postgresql+psycopg://support:local-support-password@localhost:5432/support"
     jwt_secret: str = Field(default_factory=lambda: token_urlsafe(48), min_length=32)
+    admin_user_ids: set[int] = Field(default_factory=set)
 
 
 class Base(DeclarativeBase):

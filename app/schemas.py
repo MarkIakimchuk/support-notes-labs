@@ -1,6 +1,6 @@
-from typing import Annotated, Literal
+from typing import Annotated, Literal, Self
 
-from pydantic import BaseModel, ConfigDict, Field, StringConstraints, field_validator
+from pydantic import BaseModel, ConfigDict, Field, StringConstraints, field_validator, model_validator
 
 
 class PostInput(BaseModel):
@@ -56,3 +56,16 @@ class TokenPair(BaseModel):
     access_token: str
     refresh_token: str
     token_type: Literal["bearer"] = "bearer"
+
+
+class AdminUserWrite(UserInput):
+    id: int | None = Field(default=None, gt=0)
+    password: str | None = Field(default=None, min_length=8, max_length=72, repr=False)
+
+    @model_validator(mode="after")
+    def check_operation(self) -> Self:
+        if self.id is None and (self.password is None or len(self.password.encode()) > 72):
+            raise ValueError("Для нового пользователя нужен пароль от 8 символов до 72 байт")
+        if self.id is not None and self.password is not None:
+            raise ValueError("Обновление профиля по ID принимает только имя и логин")
+        return self
